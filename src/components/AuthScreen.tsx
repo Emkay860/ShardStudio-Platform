@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Shield, Sparkles, Loader2 } from 'lucide-react';
 import { auth, googleProvider } from '../lib/firebase';
 import { signInWithPopup } from 'firebase/auth';
+import brandImage from '../assets/images/shardstudio_brand_1780902476463.png';
 
 interface AuthScreenProps {
   onAuthenticate: (email: string, isSignUp: boolean, initialAppName?: string) => void;
@@ -59,6 +60,16 @@ export default function AuthScreen({ onAuthenticate }: AuthScreenProps) {
               <p className="text-zinc-400 text-xs leading-relaxed font-sans">
                 ShardStudio leverages modern Federated Google Auth to securely map node developers to their active cloud cluster workspaces and routing sharding tables.
               </p>
+            </div>
+
+            {/* Visual platform representation */}
+            <div className="rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900/65 group">
+              <img 
+                src={brandImage} 
+                alt="ShardStudio Node Cluster Graph" 
+                className="w-full h-auto object-cover opacity-85 group-hover:opacity-100 transition-opacity"
+                referrerPolicy="no-referrer"
+              />
             </div>
           </div>
 
