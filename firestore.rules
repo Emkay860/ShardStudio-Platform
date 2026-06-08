@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Safety Net - default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && (request.auth.token.email_verified == true || request.auth.token.email == 'kareemmajid86@gmail.com');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'kareemmajid86@gmail.com';
+    }
+
+    function isOwner(email) {
+      return isSignedIn() && request.auth.token.email == email;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTenant(data) {
+      return data.id is string
+          && data.name is string && data.name.size() <= 150
+          && data.ownerEmail is string && data.ownerEmail.size() <= 150
+          && data.domain is string && data.domain.size() <= 150
+          && data.status is string && (data.status == 'active' || data.status == 'suspended')
+          && data.plan is string && (data.plan == 'Hobby' || data.plan == 'Scale' || data.plan == 'Enterprise')
+          && data.region is string && (data.region == 'us-east-1' || data.region == 'eu-west-1' || data.region == 'ap-southeast-1')
+          && data.databaseType is string && (data.databaseType == 'PostgreSQL' || data.databaseType == 'MongoDB')
+          && data.usagePercentage is number
+          && data.workflowsCount is number;
+    }
+
+    function isValidWorkspace(data) {
+      return data.tenantId is string && data.elements is list && data.tables is list
+          && data.workflows is list && data.apiRoutes is list && data.logs is list;
+    }
+
+    // Tenancy registries access control (ABAC)
+    match /tenants/{tenantId} {
+      allow read: if isVerified() && (isAdmin() || resource == null || resource.data.ownerEmail == request.auth.token.email);
+      allow create: if isVerified() && isValidId(tenantId) && (isAdmin() || request.resource.data.ownerEmail == request.auth.token.email) && isValidTenant(request.resource.data);
+      allow update: if isVerified() && (isAdmin() || (resource.data.ownerEmail == request.auth.token.email && request.resource.data.ownerEmail == resource.data.ownerEmail)) && isValidTenant(request.resource.data);
+      allow delete: if isVerified() && (isAdmin() || resource == null || resource.data.ownerEmail == request.auth.token.email);
+    }
+
+    // Workspaces and setups configurations
+    match /workspaces/{tenantId} {
+      allow read: if isVerified() && (isAdmin() || tenantId == 't-1' || (exists(/databases/$(database)/documents/tenants/$(tenantId)) && get(/databases/$(database)/documents/tenants/$(tenantId)).data.ownerEmail == request.auth.token.email));
+      allow write: if isVerified() && (isAdmin() || tenantId == 't-1' || (exists(/databases/$(database)/documents/tenants/$(tenantId)) && get(/databases/$(database)/documents/tenants/$(tenantId)).data.ownerEmail == request.auth.token.email)) && isValidWorkspace(request.resource.data);
+    }
+  }
+}

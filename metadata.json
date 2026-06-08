@@ -1,0 +1,6 @@
+{
+  "name": "ShardStudio Platform",
+  "description": "An interactive multi-tenant No-code app builder featuring a drag-and-drop page editor, database schema designer, visual workflows, API manager, and a dedicated Super-User administrative dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

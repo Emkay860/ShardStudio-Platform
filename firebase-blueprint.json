@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "Tenant": {
+      "title": "Tenant",
+      "description": "An isolated multi-tenant application shard container.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "domain": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "plan": { "type": "string", "enum": ["Hobby", "Scale", "Enterprise"] },
+        "region": { "type": "string", "enum": ["us-east-1", "eu-west-1", "ap-southeast-1"] },
+        "databaseType": { "type": "string", "enum": ["PostgreSQL", "MongoDB"] },
+        "usagePercentage": { "type": "number" },
+        "workflowsCount": { "type": "number" }
+      },
+      "required": ["id", "name", "ownerEmail", "domain", "status", "plan", "region", "databaseType", "usagePercentage", "workflowsCount"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Active designer configuration state mapping UI elements, schemas, and actions.",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "elements": { "type": "array" },
+        "tables": { "type": "array" },
+        "workflows": { "type": "array" },
+        "apiRoutes": { "type": "array" },
+        "logs": { "type": "array" }
+      },
+      "required": ["tenantId", "elements", "tables", "workflows", "apiRoutes", "logs"]
+    }
+  },
+  "firestore": {
+    "/tenants/{tenantId}": {
+      "schema": "Tenant",
+      "description": "Directory of cloud-allocated tenant app shards."
+    },
+    "/workspaces/{tenantId}": {
+      "schema": "Workspace",
+      "description": "Active configuration documents per tenant."
+    }
+  }
+}
